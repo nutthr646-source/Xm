@@ -1,0 +1,62 @@
+local p = game.Players.LocalPlayer
+local gui = p:WaitForChild("PlayerGui")
+if gui:FindChild("EvadeMenu") then gui.EvadeMenu:Destroy() end
+
+local sg = Instance.new("ScreenGui", gui) sg.Name = "EvadeMenu"
+local f = Instance.new("Frame", sg) f.Size, f.Position, f.BackgroundColor3, f.Active = UDim2.new(0,200,0,180), UDim2.new(0.5,-100,0.3,0), Color3.fromRGB(30,30,30), true
+Instance.new("UICorner", f).CornerRadius = UDim.new(0,8)
+
+-- ลากเมนูได้
+local dragging, dragStart, startPos
+f.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging, dragStart, startPos = true, i.Position, f.Position end end)
+game:GetService("UserInputService").InputChanged:Connect(function(i) if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then local d = i.Position - dragStart f.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y) end end)
+game:GetService("UserInputService").InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then dragging = false end end)
+
+local function makeBtn(text, y)
+	local b = Instance.new("TextButton", f) b.Size, b.Position, b.BackgroundColor3, b.Text, b.TextColor3, b.Font, b.TextSize = UDim2.new(0.85,0,0,35), UDim2.new(0.075,0,0,y), Color3.fromRGB(200,50,50), text..": OFF", Color3.new(1,1,1), Enum.Font.GothamBold, 12
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0,6)
+	return b
+end
+
+local b1, b2, b3 = makeBtn("Speed 40", 40), makeBtn("Nextbot ESP", 85), makeBtn("Inf Jump", 130)
+local s1, s2, s3, hl = false, false, false, {}
+
+-- ฟังก์ชันที่ 1: Speed 40
+game:GetService("RunService").RenderStepped:Connect(function()
+	if s1 and p.Character and p.Character:FindFirstChild("Humanoid") then
+		p.Character.Humanoid.WalkSpeed = 65
+		if p.Character.Humanoid.MoveDirection.Magnitude > 0 and p.Character:FindFirstChild("HumanoidRootPart") then
+			local hrp = p.Character.HumanoidRootPart
+			hrp.AssemblyLinearVelocity = Vector3.new(p.Character.Humanoid.MoveDirection.X * 40, hrp.AssemblyLinearVelocity.Y, p.Character.Humanoid.MoveDirection.Z * 40)
+		end
+	end
+end)
+b1.MouseButton1Click:Connect(function() s1 = not s1 b1.Text, b1.BackgroundColor3 = s1 and "Speed 40: ON" or "Speed 40: OFF", s1 and Color3.fromRGB(50,200,50) or Color3.fromRGB(200,50,50) if not s1 and p.Character and p.Character:FindFirstChild("Humanoid") then p.Character.Humanoid.WalkSpeed = 16 end end)
+
+-- ฟังก์ชันที่ 2: Nextbot ESP
+task.spawn(function()
+	while task.wait(0.5) do
+		if s2 then
+			for _, v in pairs(workspace:GetDescendants()) do
+				if v:IsA("Model") and not game.Players:GetPlayerFromCharacter(v) and v:FindFirstChild("Humanoid") and v ~= p.Character and not hl[v] then
+					local h = Instance.new("Highlight", v) h.FillColor, h.OutlineColor = Color3.new(1,0,0), Color3.new(1,1,1) hl[v] = h
+				end
+			end
+		else
+			for _, h in pairs(hl) do if h then h:Destroy() end end hl = {}
+		end
+	end
+end)
+b2.MouseButton1Click:Connect(function() s2 = not s2 b2.Text, b2.BackgroundColor3 = s2 and "Nextbot ESP: ON" or "Nextbot ESP: OFF", s2 and Color3.fromRGB(50,200,50) or Color3.fromRGB(200,50,50) end)
+
+-- ฟังก์ชันที่ 3: Infinite Jump
+game:GetService("UserInputService").JumpRequest:Connect(function()
+	if s3 and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+		p.Character.HumanoidRootPart.AssemblyLinearVelocity = Vector3.new(p.Character.HumanoidRootPart.AssemblyLinearVelocity.X, 50, p.Character.HumanoidRootPart.AssemblyLinearVelocity.Z)
+	end
+end)
+b3.MouseButton1Click:Connect(function() s3 = not s3 b3.Text, b3.BackgroundColor3 = s3 and "Inf Jump: ON" or "Inf Jump: OFF", s3 and Color3.fromRGB(50,200,50) or Color3.fromRGB(200,50,50) end)
+
+-- ปุ่มลัดซ่อนเมนู RightShift
+game:GetService("UserInputService").InputBegan:Connect(function(i) if i.KeyCode == Enum.KeyCode.RightShift then sg.Enabled = not sg.Enabled end end)
+  
